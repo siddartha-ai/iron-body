@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * PROJECT ATLAS — global base styles.
+ *
+ * CSS custom properties mirror the theme tokens (src/content/theme.ts, the
+ * single source of truth). The base layer establishes the warm-dark canvas:
+ * near-black #050505 (never pure black), soft-silver text, heavy motion easing,
+ * and a first-class reduced-motion path. No layout/scene styling here — that
+ * belongs to components in later milestones.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography families (self-hosted webfonts drop in during a later
+     milestone; fallback stacks keep the foundation rendering correctly). */
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Base */
+  --color-base-bg: #050505;
+  --color-base-raised: #0a0a0b;
+  --color-base-sunken: #020202;
+
+  /* Materials */
+  --color-gunmetal: #1c2024;
+  --color-graphite: #2a2d31;
+  --color-chrome: #3a3f45;
+
+  /* Typography */
+  --color-ink: #f5f5f4;
+  --color-ink-silver: #c7c9cc;
+  --color-ink-muted: #8a8d92;
+
+  /* Accents */
+  --color-gold: #c9a24b;
+  --color-gold-bright: #e4c06a;
+  --color-crimson: #8f2d2d;
+
+  /* Bespoke easing (mirrors the JS easing registry) */
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    /* Native scroll is driven by Lenis (the sole scroll authority). */
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+
+    /* M6 Chunk 6 — cross-browser / iOS-Safari rendering hardening (roadmap L193
+       "cross-browser/device bug-fix sweep (iOS Safari especially)"; L199 "flawless
+       everywhere across the device matrix"). The M0–M5 audit found the mobile layer
+       already deep — viewport-fit=cover, DPR clamp, muted+playsinline video, passive
+       touch listeners, Lenis touch tuning, overscroll-behavior, -webkit-backdrop-filter,
+       reduced-motion, and the Chunk-5 focus ring were all in place, and three.js r182
+       already recovers WebGL context loss internally. These are the last two
+       document-level defects that surface ONLY on mobile Safari and would corrupt the
+       cinematic surface, fixed at the root WITHOUT touching any locked component:
+
+         1. iOS Safari auto-inflates font sizes on orientation change (portrait →
+            landscape), silently breaking the tuned editorial type scale and shifting
+            the overlay layout. `text-size-adjust: 100%` pins text to the designed
+            size. 100% (NOT `none`) is the accessibility-safe value — it stops Safari's
+            automatic heuristic inflation while leaving the visitor's own pinch-zoom and
+            Dynamic Type fully intact (the `viewport` export likewise never disables
+            zoom: no `user-scalable=no` / `maximum-scale`, so WCAG 1.4.4 holds).
+         2. iOS paints a translucent grey box over a tapped element — visible corruption
+            on the near-black film and the gold pills. `tap-highlight-color: transparent`
+            removes it; controls keep their own hover / active / :focus-visible states,
+            so no interaction feedback is lost.
+
+       Purely additive: three properties, overriding nothing, changing no desktop
+       rendering and no locked system. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-base-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    /* Prevent overscroll glow fighting the cinematic scroll. */
+    overscroll-behavior: none;
+  }
+
+  /* Lenis (sole scroll authority). While Lenis is active it controls the
+     document scroll; these classes let it size and drive the page. When
+     smoothing is off (reduced motion) Lenis adds `.lenis-stopped`/native paths. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  /* Reduced motion is a first-class experience, not a downgrade (§12, R9). */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* Keyboard focus is ALWAYS visible — WCAG 2.4.7 / architecture §12 ("focus
+     states, keyboard … acceptance criteria, not afterthoughts"; roadmap L192
+     "focus management", L199 "keyboard … journeys usable"). M6 Chunk 5.
+
+     The pre-M4 custom controls use `appearance: none` on a near-black film, where
+     the browser default ring is unreliable and low-contrast. This gives every
+     keyboard-focusable element ONE high-contrast ring on the brightest accent
+     token, shown only for keyboard / programmatic focus (`:focus-visible`) so
+     pointer clicks stay clean during the cinematic reveal. The 2px offset seats
+     the ring in the dark gap around the element, so it stays legible even on the
+     gold pills. Components that already ship a bespoke ring (the M4 conversion
+     express dock + info trigger) set `outline: none` in their own
+     higher-specificity `:focus-visible` rule, so this never doubles their ring.
+     No transition — a focus ring must appear instantly regardless of preference,
+     so the reduced-motion base above intentionally leaves it alone. Purely
+     additive: it removes/overrides no existing rule. */
+  :focus-visible {
+    outline: 2px solid var(--color-gold-bright);
+    outline-offset: 2px;
+  }
+}
+
+/* Scroll wayfinding cue — a slow travelling highlight down a thin line. */
+@keyframes atlas-scroll-cue {
+  0% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: translateY(320%);
+  }
+}
