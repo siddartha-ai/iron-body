@@ -1,8 +1,32 @@
-# PROJECT ATLAS
+# Iron Body
 
-Cinematic bodybuilding-coach experience — a persistent-canvas, scroll-as-playhead, 2.5D-from-real-photography web experience.
+A cinematic website for a bodybuilding coach, code-named **Project Atlas**. Scrolling plays the page like a film: one persistent WebGL canvas turns real photography into a 2.5D scene using depth maps.
 
-> **Status: Milestone M0 — Foundations.** This repository currently contains the project *foundation only*: tooling, configuration, the architectural spine (stores, scroll bridge, Director, storyboard/content schemas), and the design-system tokens. **There is no website yet** — no hero, no scenes, no chapters, no placeholder sections. Those are built from M1 onward on top of this spine.
+## Status
+
+Milestone 7 is complete. The arrival hero uses real photography; the Discipline, Transformation, Legacy and Decision chapters still use placeholder images. See the [M7 report](M7-REPORT.md) for details.
+
+## Features
+
+- **Scroll-driven film:** a Director samples a typed storyboard and updates the 3D world each frame
+- **2.5D photography:** colour, depth and mask plates with displacement, in three quality tiers
+- **Conversion flow:** lead form, application form and info panel
+- **Accessibility:** reduced-motion support and an `aria-hidden` canvas
+- **Analytics layer:** typed events behind a single bridge
+
+## Getting started
+
+Requires Node.js 20.11 or later.
+
+```bash
+git clone https://github.com/siddartha-ai/iron-body.git
+cd iron-body
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Then open http://localhost:3000.
 
 ## Stack
 
@@ -13,7 +37,7 @@ Cinematic bodybuilding-coach experience — a persistent-canvas, scroll-as-playh
 - **Lenis** — the *sole* scroll authority (no drei `ScrollControls`)
 - **Framer Motion** — UI micro-interactions only
 - **Zustand** — focused stores (scroll / quality / input / app)
-- **TanStack React Query** — data foundation (conversion, later milestones)
+- **TanStack React Query** — data foundation
 
 ## Scripts
 
@@ -29,18 +53,18 @@ Git hooks (Husky): **pre-commit** runs lint-staged (ESLint + Prettier); **commit
 
 ## Architecture map
 
-The tree is organized around *the film* (domain), not generic buckets. See `PROJECT ATLAS — Production Architecture` for the full design; key M0 modules:
+The tree is organized around *the film* (domain), not generic buckets. Key modules:
 
-| Path | Role (architecture §) |
+| Path | Role |
 |---|---|
-| `src/three/Director.ts` | Samples the storyboard → world state each frame (§1, §3) |
-| `src/story/schema.ts` | Typed storyboard (the film as data) (§3) |
-| `src/story/easing.ts` | Bespoke weighted easing registry (§3) |
-| `src/story/storyboard.ts` | The storyboard instance (empty in M0) |
-| `src/scroll/` | Lenis config + two-value damping model (§2) |
-| `src/stores/` | `scroll` / `quality` / `input` / `app` (§2) |
-| `src/config/` | Quality tiers, perf budgets, feature flags (§8) |
-| `src/content/` | Content-agnostic slot layer + theme tokens (§10) |
+| `src/three/Director.ts` | Samples the storyboard → world state each frame |
+| `src/story/schema.ts` | Typed storyboard (the film as data) |
+| `src/story/easing.ts` | Bespoke weighted easing registry |
+| `src/story/storyboard.ts` | The storyboard instance |
+| `src/scroll/` | Lenis config + two-value damping model |
+| `src/stores/` | `scroll` / `quality` / `input` / `app` |
+| `src/config/` | Quality tiers, perf budgets, feature flags |
+| `src/content/` | Content-agnostic slot layer + theme tokens |
 | `src/lib/` | env, math/spline utilities |
 | `public/assets/` | photos, depth, masks, videos, textures, hdri, fonts, audio |
 
